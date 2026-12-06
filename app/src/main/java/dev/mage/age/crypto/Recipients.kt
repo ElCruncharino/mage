@@ -68,5 +68,11 @@ object Recipients {
 
     fun looksLikeRecipient(text: String): Boolean = kindOf(text) != null
 
+    // QR codes carry age keys in uppercase; the rest of the app expects lowercase.
+    fun fromScan(text: String): String {
+        val t = text.trim()
+        return if (t.startsWith("AGE1", ignoreCase = true)) t.lowercase() else t
+    }
+
     private val WHITESPACE = Regex("\\s+")
 }

@@ -143,4 +143,11 @@ class RecipientsTest {
             // good
         }
     }
+
+    @Test
+    fun fromScan_lowercasesUppercaseAgeKeysOnly() {
+        val pq = Identities.encode(Identities.recipientOf(Identities.generate(postQuantum = true)))
+        assertEquals(pq, Recipients.fromScan(pq.uppercase()))
+        assertEquals(sshPublic, Recipients.fromScan(" $sshPublic\n"))
+    }
 }

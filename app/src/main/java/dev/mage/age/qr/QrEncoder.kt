@@ -25,7 +25,9 @@ object QrEncoder {
                 EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M,
                 EncodeHintType.CHARACTER_SET to "UTF-8",
             )
-        val matrix = QRCodeWriter().encode(text, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
+        // Uppercase bech32 packs into a much smaller QR code. The scanner lowercases it again.
+        val payload = if (text.startsWith("age1")) text.uppercase() else text
+        val matrix = QRCodeWriter().encode(payload, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
         val w = matrix.width
         val h = matrix.height
         // setPixels in row chunks is much faster than per-pixel setPixel for a full QR.
