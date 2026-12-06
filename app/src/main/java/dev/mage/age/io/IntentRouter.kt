@@ -29,6 +29,7 @@ data class LaunchTarget(
  */
 object IntentRouter {
     const val EXTRA_START_DEST = "dev.mage.age.START_DEST"
+    const val APP_LINK_HOST = "mage.haghiri.net"
 
     fun route(intent: Intent?): LaunchTarget {
         if (intent == null) return LaunchTarget(LaunchTarget.Destination.HOME)
@@ -74,9 +75,15 @@ object IntentRouter {
             }
 
             Intent.ACTION_VIEW -> {
-                // Opening a file directly (e.g. a .age from a file manager) -> decrypt it.
                 val uri = intent.data
-                LaunchTarget(LaunchTarget.Destination.DECRYPT, listOfNotNull(uri))
+                if (uri?.host == APP_LINK_HOST) {
+                    // ponytail: placeholder. The key in the fragment isn't wired into the UI yet; the
+                    // confirm-before-adding flow comes next, so this lands on Home for now.
+                    LaunchTarget(LaunchTarget.Destination.HOME)
+                } else {
+                    // Opening a file directly (e.g. a .age from a file manager) -> decrypt it.
+                    LaunchTarget(LaunchTarget.Destination.DECRYPT, listOfNotNull(uri))
+                }
             }
 
             else -> {
