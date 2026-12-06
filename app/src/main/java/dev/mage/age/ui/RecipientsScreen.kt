@@ -124,9 +124,11 @@ fun RecipientsScreen(
                             status = OpStatus.Success("Copied")
                         }
                     }) { Text("Copy") }
-                    OutlinedButton(onClick = {
-                        context.startActivity(ShareSheet.shareText(IntentRouter.linkFor(recipient.recipient)))
-                    }) { Text("Link") }
+                    if (container.settings.shareKeyLinks) {
+                        OutlinedButton(onClick = {
+                            context.startActivity(ShareSheet.shareText(IntentRouter.linkFor(recipient.recipient)))
+                        }) { Text("Link") }
+                    }
                     TextButton(onClick = {
                         scope.launch {
                             withContext(Dispatchers.IO) { container.recipients.delete(recipient.id) }

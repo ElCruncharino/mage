@@ -87,6 +87,7 @@ fun SettingsScreen(
 
     var biometricLock by remember { mutableStateOf(container.settings.biometricLock) }
     var defaultArmor by remember { mutableStateOf(container.settings.defaultArmor) }
+    var shareKeyLinks by remember { mutableStateOf(container.settings.shareKeyLinks) }
     var identityCount by remember { mutableIntStateOf(0) }
     var status by remember { mutableStateOf<OpStatus>(OpStatus.Idle) }
     var confirmReset by remember { mutableStateOf(false) }
@@ -309,6 +310,28 @@ fun SettingsScreen(
                     Text("ASCII armor by default")
                     Text(
                         "Start new encryptions with text-safe output on",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Switch(
+                    checked = shareKeyLinks,
+                    onCheckedChange = {
+                        shareKeyLinks = it
+                        container.settings.shareKeyLinks = it
+                    },
+                    modifier =
+                        Modifier.semantics {
+                            stateDescription = if (shareKeyLinks) "On" else "Off"
+                        },
+                )
+                Column {
+                    Text("Share key links")
+                    Text(
+                        "Show a Link button on each recipient. A link carries the full public key.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

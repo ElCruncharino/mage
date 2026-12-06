@@ -27,6 +27,11 @@ class SettingsStore(
         get() = prefs.getBoolean(KEY_DEFAULT_ARMOR, false)
         set(value) = prefs.edit { putBoolean(KEY_DEFAULT_ARMOR, value) }
 
+    /** Show a Link button on each recipient. Off by default: a link carries the whole public key. */
+    var shareKeyLinks: Boolean
+        get() = prefs.getBoolean(KEY_SHARE_KEY_LINKS, false)
+        set(value) = prefs.edit { putBoolean(KEY_SHARE_KEY_LINKS, value) }
+
     /** True once initial vault setup has run. */
     var initialized: Boolean
         get() = prefs.getBoolean(KEY_INITIALIZED, false)
@@ -61,6 +66,7 @@ class SettingsStore(
     companion object {
         private const val KEY_BIOMETRIC_LOCK = "biometric_lock"
         private const val KEY_DEFAULT_ARMOR = "default_armor"
+        private const val KEY_SHARE_KEY_LINKS = "share_key_links"
         private const val KEY_INITIALIZED = "initialized"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"
