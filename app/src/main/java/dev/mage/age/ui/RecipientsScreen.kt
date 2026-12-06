@@ -136,6 +136,7 @@ fun RecipientsScreen(
                     if (container.settings.isVerified(fingerprint)) "Verified" else "Not verified yet",
                     style = MaterialTheme.typography.bodySmall,
                 )
+                // Two rows, so the buttons keep their size on a narrow screen.
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { verifyFor = recipient }) { Text("Verify") }
                     OutlinedButton(onClick = { qrFor = recipient }) { Text("Show QR") }
@@ -145,6 +146,8 @@ fun RecipientsScreen(
                             status = OpStatus.Success("Copied")
                         }
                     }) { Text("Copy") }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (container.settings.shareKeyLinks) {
                         OutlinedButton(onClick = {
                             context.startActivity(
