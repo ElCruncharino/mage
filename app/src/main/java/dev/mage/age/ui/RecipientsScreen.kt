@@ -140,14 +140,14 @@ fun RecipientsScreen(
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { verifyFor = recipient }) { Text("Verify") }
                     OutlinedButton(onClick = { qrFor = recipient }) { Text("Show QR") }
+                }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = {
                         scope.launch {
                             clipboard.setClipEntry(ClipEntry(ClipData.newPlainText("recipient", recipient.recipient)))
                             status = OpStatus.Success("Copied")
                         }
                     }) { Text("Copy") }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (container.settings.shareKeyLinks) {
                         OutlinedButton(onClick = {
                             context.startActivity(
