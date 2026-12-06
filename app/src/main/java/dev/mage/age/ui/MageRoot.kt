@@ -102,6 +102,7 @@ fun MageRoot(
     val start =
         when {
             initialTarget.sharedText != null -> Dest.TEXT
+            initialTarget.importRecipient != null -> Dest.KEYS
             initialTarget.destination == LaunchTarget.Destination.DECRYPT -> Dest.DECRYPT
             else -> Dest.ENCRYPT
         }
@@ -195,7 +196,11 @@ fun MageRoot(
                     )
                 }
                 composable(Dest.KEYS.route) {
-                    KeysScreen(container = container, unlock = unlock)
+                    KeysScreen(
+                        container = container,
+                        unlock = unlock,
+                        importRecipient = initialTarget.importRecipient,
+                    )
                 }
                 composable(Dest.SETTINGS.route) {
                     SettingsScreen(container = container, unlock = unlock)

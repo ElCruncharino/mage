@@ -9,12 +9,15 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Parcelable
+import dev.mage.age.crypto.Recipients
 
 /** Where the app should open, and with what payload, given the launching intent. */
 data class LaunchTarget(
     val destination: Destination,
     val fileUris: List<Uri> = emptyList(),
     val sharedText: String? = null,
+    // A public key from an app link, offered in the add-recipient dialog. Never saved without Save.
+    val importRecipient: String? = null,
 ) {
     enum class Destination { HOME, ENCRYPT, DECRYPT }
 }
@@ -77,9 +80,7 @@ object IntentRouter {
             Intent.ACTION_VIEW -> {
                 val uri = intent.data
                 if (uri?.host in APP_LINK_HOSTS) {
-                    // ponytail: placeholder. The key in the fragment isn't wired into the UI yet; the
-                    // confirm-before-adding flow comes next, so this lands on Home for now.
-                    LaunchTarget(LaunchTarget.Destination.HOME)
+                    LaunchTarget(LaunchTarget.Destination.HOME, importRecipient = keyFromFragment(uri?.fragment))
                 } else {
                     // Opening a file directly (e.g. a .age from a file manager) -> decrypt it.
                     LaunchTarget(LaunchTarget.Destination.DECRYPT, listOfNotNull(uri))
@@ -110,6 +111,17 @@ object IntentRouter {
                 LaunchTarget(dest)
             }
         }
+    }
+
+    /**
+     * The public key carried in an app link's fragment (`https://mage.haghiri.net/#age1...`), or null
+     * if the fragment isn't an age or post-quantum recipient. Only public keys are accepted; SSH keys
+     * and anything else are ignored.
+     */
+    fun keyFromFragment(fragment: String?): String? {
+        val text = Recipients.fromScan(fragment.orEmpty())
+        val kind = Recipients.kindOf(text)
+        return if (kind == Recipients.Kind.AGE || kind == Recipients.Kind.PQ) text else null
     }
 
     private inline fun <reified T : Parcelable> Intent.parcelable(key: String): T? =

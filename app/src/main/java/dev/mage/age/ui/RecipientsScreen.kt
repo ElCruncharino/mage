@@ -41,7 +41,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
-fun RecipientsScreen(container: AppContainer) {
+fun RecipientsScreen(
+    container: AppContainer,
+    importRecipient: String? = null,
+) {
     val scope = rememberCoroutineScope()
     val clipboard = LocalClipboard.current
 
@@ -51,6 +54,14 @@ fun RecipientsScreen(container: AppContainer) {
     var showAdd by remember { mutableStateOf(false) }
     var prefillKey by remember { mutableStateOf("") }
     var qrFor by remember { mutableStateOf<SavedRecipient?>(null) }
+
+    // A key from an app link opens the add dialog, which saves only when the user taps Save.
+    LaunchedEffect(importRecipient) {
+        importRecipient?.let {
+            prefillKey = it
+            showAdd = true
+        }
+    }
 
     suspend fun reload() {
         recipients = withContext(Dispatchers.IO) { container.recipients.list() }

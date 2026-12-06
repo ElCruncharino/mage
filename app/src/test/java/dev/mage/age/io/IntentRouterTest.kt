@@ -1,0 +1,36 @@
+/*
+ * Mage — a modern Android GUI for age file encryption.
+ * Copyright (c) 2026 Nick Haghiri
+ */
+
+package dev.mage.age.io
+
+import dev.mage.age.crypto.Identities
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class IntentRouterTest {
+    private val classic = Identities.encode(Identities.recipientOf(Identities.generate()))
+    private val pq = Identities.encode(Identities.recipientOf(Identities.generate(postQuantum = true)))
+
+    @Test
+    fun keyFromFragment_acceptsClassicAndPostQuantumKeys() {
+        assertEquals(classic, IntentRouter.keyFromFragment(classic))
+        assertEquals(pq, IntentRouter.keyFromFragment(pq))
+    }
+
+    @Test
+    fun keyFromFragment_lowercasesUppercaseScan() {
+        assertEquals(pq, IntentRouter.keyFromFragment(pq.uppercase()))
+    }
+
+    @Test
+    fun keyFromFragment_rejectsEverythingElse() {
+        assertNull(IntentRouter.keyFromFragment(null))
+        assertNull(IntentRouter.keyFromFragment(""))
+        assertNull(IntentRouter.keyFromFragment("AGE-SECRET-KEY-1QQQQ")) // a private key must never be accepted
+        assertNull(IntentRouter.keyFromFragment("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDUMMY"))
+        assertNull(IntentRouter.keyFromFragment("https://example.com"))
+    }
+}

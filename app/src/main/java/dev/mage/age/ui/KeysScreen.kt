@@ -24,8 +24,10 @@ import dev.mage.age.AppContainer
 fun KeysScreen(
     container: AppContainer,
     unlock: suspend () -> Boolean,
+    importRecipient: String? = null,
 ) {
-    var tab by remember { mutableIntStateOf(0) }
+    // A key from an app link opens straight on the Recipients tab.
+    var tab by remember { mutableIntStateOf(if (importRecipient != null) 1 else 0) }
 
     Column(Modifier.fillMaxSize()) {
         // Transparent track so the gradient backdrop shows through the tab bar.
@@ -35,7 +37,7 @@ fun KeysScreen(
         }
         when (tab) {
             0 -> IdentitiesScreen(container = container, unlock = unlock)
-            else -> RecipientsScreen(container = container)
+            else -> RecipientsScreen(container = container, importRecipient = importRecipient)
         }
     }
 }
