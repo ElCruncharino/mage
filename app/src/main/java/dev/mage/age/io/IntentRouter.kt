@@ -35,8 +35,31 @@ object IntentRouter {
     private const val APP_LINK_HOST = "elcruncharino.github.io"
     private const val APP_LINK_PATH = "/mage/mage-link"
 
-    /** The app link that carries [key] in its fragment. The key never reaches the server. */
-    fun linkFor(key: String): String = "https://$APP_LINK_HOST$APP_LINK_PATH/#$key"
+    /** The key page that the app handles, and the default page links are built on. */
+    const val DEFAULT_LINK_BASE = "https://$APP_LINK_HOST$APP_LINK_PATH/"
+
+    /** The link that carries [key] in its fragment. The key never reaches the server. */
+    fun linkFor(
+        key: String,
+        base: String = DEFAULT_LINK_BASE,
+    ): String = "${base.trimEnd('/')}/#$key"
+
+    /** True for an https URL with a host and no query or fragment. Used to validate a custom link page. */
+    fun isHttpsBase(text: String): Boolean =
+        runCatching {
+            val uri = java.net.URI(text.trim())
+            uri.scheme == "https" && uri.host != null && uri.rawQuery == null && uri.rawFragment == null
+        }.getOrDefault(false)
+
+    /**
+     * The key from a pasted https link (any host), read locally with no network call. The key is
+     * still checked by [keyFromFragment]. Returns null for anything that isn't such a link.
+     */
+    fun keyFromLink(text: String): String? {
+        val t = text.trim()
+        if (!t.startsWith("https://", ignoreCase = true)) return null
+        return keyFromFragment(runCatching { java.net.URI(t).rawFragment }.getOrNull())
+    }
 
     /** True for links to the key page this app handles (see the intent filter in the manifest). */
     fun isAppLink(

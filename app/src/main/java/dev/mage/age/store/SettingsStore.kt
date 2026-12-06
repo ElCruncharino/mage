@@ -32,6 +32,11 @@ class SettingsStore(
         get() = prefs.getBoolean(KEY_SHARE_KEY_LINKS, false)
         set(value) = prefs.edit { putBoolean(KEY_SHARE_KEY_LINKS, value) }
 
+    /** The page that share links are built on. Blank means the default Mage page. */
+    var linkBase: String
+        get() = prefs.getString(KEY_LINK_BASE, null)?.takeIf { it.isNotBlank() } ?: dev.mage.age.io.IntentRouter.DEFAULT_LINK_BASE
+        set(value) = prefs.edit { putString(KEY_LINK_BASE, value.trim().ifBlank { null }) }
+
     /** True once initial vault setup has run. */
     var initialized: Boolean
         get() = prefs.getBoolean(KEY_INITIALIZED, false)
@@ -67,6 +72,7 @@ class SettingsStore(
         private const val KEY_BIOMETRIC_LOCK = "biometric_lock"
         private const val KEY_DEFAULT_ARMOR = "default_armor"
         private const val KEY_SHARE_KEY_LINKS = "share_key_links"
+        private const val KEY_LINK_BASE = "link_base"
         private const val KEY_INITIALIZED = "initialized"
         private const val KEY_THEME_MODE = "theme_mode"
         private const val KEY_DYNAMIC_COLOR = "dynamic_color"

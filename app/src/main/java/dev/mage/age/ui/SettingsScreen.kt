@@ -33,6 +33,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -88,6 +89,7 @@ fun SettingsScreen(
     var biometricLock by remember { mutableStateOf(container.settings.biometricLock) }
     var defaultArmor by remember { mutableStateOf(container.settings.defaultArmor) }
     var shareKeyLinks by remember { mutableStateOf(container.settings.shareKeyLinks) }
+    var linkBase by remember { mutableStateOf(container.settings.linkBase) }
     var identityCount by remember { mutableIntStateOf(0) }
     var status by remember { mutableStateOf<OpStatus>(OpStatus.Idle) }
     var confirmReset by remember { mutableStateOf(false) }
@@ -336,6 +338,38 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
+
+            if (shareKeyLinks) {
+                val valid =
+                    linkBase.isBlank() ||
+                        dev.mage.age.io.IntentRouter
+                            .isHttpsBase(linkBase)
+                OutlinedTextField(
+                    value = linkBase,
+                    onValueChange = {
+                        linkBase = it
+                        if (it.isBlank()) {
+                            container.settings.linkBase = ""
+                        } else if (dev.mage.age.io.IntentRouter
+                                .isHttpsBase(it)
+                        ) {
+                            container.settings.linkBase = it
+                        }
+                    },
+                    isError = !valid,
+                    label = { Text("Link page") },
+                    supportingText = {
+                        Text(
+                            if (valid) {
+                                "Links point here. Only use a page you trust: it can show a different key. Leave blank for the Mage page."
+                            } else {
+                                "Must be an https address with no query or # part."
+                            },
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
 

@@ -126,7 +126,9 @@ fun RecipientsScreen(
                     }) { Text("Copy") }
                     if (container.settings.shareKeyLinks) {
                         OutlinedButton(onClick = {
-                            context.startActivity(ShareSheet.shareText(IntentRouter.linkFor(recipient.recipient)))
+                            context.startActivity(
+                                ShareSheet.shareText(IntentRouter.linkFor(recipient.recipient, container.settings.linkBase)),
+                            )
                         }) { Text("Link") }
                     }
                     TextButton(onClick = {
@@ -188,13 +190,15 @@ private fun AddRecipientDialog(
 ) {
     var label by remember { mutableStateOf("") }
     var key by remember { mutableStateOf(initialKey) }
+    // A link, whether opened from outside or pasted here, makes the key fixed and flags its source.
+    var linked by remember { mutableStateOf(fromLink) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Add recipient") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // A link can carry any key, so say where it came from and make the key fixed.
-                if (fromLink) {
+                if (linked) {
                     Text(
                         "This key came from a link, not from you. Check the fingerprint with the sender before saving: ${fingerprint(key)}",
                         style = MaterialTheme.typography.bodySmall,
@@ -209,8 +213,16 @@ private fun AddRecipientDialog(
                 )
                 OutlinedTextField(
                     value = key,
-                    onValueChange = { key = it },
-                    readOnly = fromLink,
+                    onValueChange = { typed ->
+                        val fromPaste = IntentRouter.keyFromLink(typed)
+                        if (fromPaste != null) {
+                            key = fromPaste
+                            linked = true
+                        } else {
+                            key = typed
+                        }
+                    },
+                    readOnly = linked,
                     label = { Text("age1… or ssh-… public key") },
                     modifier = Modifier.fillMaxWidth(),
                 )
