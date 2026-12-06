@@ -25,22 +25,24 @@ object QrEncoder {
                 EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M,
                 EncodeHintType.CHARACTER_SET to "UTF-8",
             )
-        // Uppercase bech32 packs into a much smaller QR code. The scanner lowercases it again.
-        val payload = if (text.startsWith("age1")) text.uppercase() else text
-        // Whole pixels per module. A fractional scale blurs module edges, and scanners then fail.
+        // Uppercase packs into the smaller alphanumeric QR mode. Keys are lowercased on scan, and
+        // UR frames are case-insensitive.
+        val payload = if (text.startsWith("age1") || MultipartQr.isFrame(text)) text.uppercase() else text
         val matrix = QRCodeWriter().encode(payload, BarcodeFormat.QR_CODE, 0, 0, hints)
+        // Whole pixels per module. A fractional scale blurs module edges, and scanners then fail.
         val scale = maxOf(1, sizePx / matrix.width)
-        val w = matrix.width * scale
-        // setPixels in row chunks is much faster than per-pixel setPixel for a full QR.
-        val pixels = IntArray(w * w)
-        for (y in 0 until w) {
-            val offset = y * w
-            for (x in 0 until w) {
-                pixels[offset + x] = if (matrix.get(x / scale, y / scale)) Color.BLACK else Color.WHITE
+        val code = matrix.width * scale
+        // Always sizePx square, code centred on white, so animated frames keep one size on screen.
+        val origin = (sizePx - code) / 2
+        val pixels =
+            IntArray(sizePx * sizePx) { i ->
+                val x = i % sizePx - origin
+                val y = i / sizePx - origin
+                val dark = x in 0 until code && y in 0 until code && matrix.get(x / scale, y / scale)
+                if (dark) Color.BLACK else Color.WHITE
             }
-        }
-        return createBitmap(w, w).apply {
-            setPixels(pixels, 0, w, 0, 0, w, w)
+        return createBitmap(sizePx, sizePx).apply {
+            setPixels(pixels, 0, sizePx, 0, 0, sizePx, sizePx)
         }
     }
 }
