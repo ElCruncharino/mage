@@ -32,7 +32,7 @@ object Identities {
      * malformed value still fails in the decoder with its own error.
      */
     fun extractSecret(text: String): String {
-        val cleaned = text.trim().removePrefix("﻿").trim()
+        val cleaned = text.trim().removePrefix("\uFEFF").trim()
         return cleaned
             .lineSequence()
             .map { it.trim() }
