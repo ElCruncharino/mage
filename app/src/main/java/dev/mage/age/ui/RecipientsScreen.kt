@@ -60,6 +60,9 @@ fun RecipientsScreen(
     var prefillKey by remember { mutableStateOf(importRecipient.orEmpty()) }
     var fromLink by remember { mutableStateOf(importRecipient != null) }
     var qrFor by remember { mutableStateOf<SavedRecipient?>(null) }
+    var verifyFor by remember { mutableStateOf<SavedRecipient?>(null) }
+    // Set while the camera is open to check a contact's key, rather than to add one.
+    var verifyTarget by remember { mutableStateOf<SavedRecipient?>(null) }
 
     suspend fun reload() {
         recipients = withContext(Dispatchers.IO) { container.recipients.list() }
@@ -71,8 +74,17 @@ fun RecipientsScreen(
         QrScanner(
             onResult = { text ->
                 scanning = false
+                val target = verifyTarget
+                verifyTarget = null
                 val trimmed = Recipients.fromScan(text)
-                if (Recipients.looksLikeRecipient(trimmed)) {
+                if (target != null) {
+                    if (Recipients.matchesScan(text, target.recipient)) {
+                        container.settings.setVerified(Recipients.fingerprint(target.recipient), true)
+                        status = OpStatus.Success("Verified ${target.label}")
+                    } else {
+                        status = OpStatus.Error("That key doesn't match ${target.label}")
+                    }
+                } else if (Recipients.looksLikeRecipient(trimmed)) {
                     prefillKey = trimmed
                     fromLink = false
                     showAdd = true
@@ -80,7 +92,10 @@ fun RecipientsScreen(
                     status = OpStatus.Error("That QR isn't an age or SSH recipient")
                 }
             },
-            onClose = { scanning = false },
+            onClose = {
+                scanning = false
+                verifyTarget = null
+            },
         )
         return
     }
@@ -115,8 +130,14 @@ fun RecipientsScreen(
         recipients.forEach { recipient ->
             SectionCard(recipient.label) {
                 Text(shortKey(recipient.recipient), style = MaterialTheme.typography.bodyMedium)
-                Text(Recipients.fingerprint(recipient.recipient), style = MaterialTheme.typography.bodySmall)
+                val fingerprint = Recipients.fingerprint(recipient.recipient)
+                Text(fingerprint, style = MaterialTheme.typography.bodySmall)
+                Text(
+                    if (container.settings.isVerified(fingerprint)) "Verified" else "Not verified yet",
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(onClick = { verifyFor = recipient }) { Text("Verify") }
                     OutlinedButton(onClick = { qrFor = recipient }) { Text("Show QR") }
                     OutlinedButton(onClick = {
                         scope.launch {
@@ -170,6 +191,32 @@ fun RecipientsScreen(
 
     qrFor?.let { recipient ->
         QrDialog(title = recipient.label, value = recipient.recipient, onDismiss = { qrFor = null })
+    }
+
+    verifyFor?.let { recipient ->
+        AlertDialog(
+            onDismissRequest = { verifyFor = null },
+            title = { Text("Verify ${recipient.label}") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        "Check that this fingerprint matches the one on ${recipient.label}'s phone. " +
+                            "Then scan the key QR from their phone (Keys, Identities, Show QR).",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Text(Recipients.fingerprint(recipient.recipient), style = MaterialTheme.typography.bodyMedium)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    verifyTarget = recipient
+                    verifyFor = null
+                    status = OpStatus.Idle
+                    scanning = true
+                }) { Text("Scan their code") }
+            },
+            dismissButton = { TextButton(onClick = { verifyFor = null }) { Text("Cancel") } },
+        )
     }
 }
 

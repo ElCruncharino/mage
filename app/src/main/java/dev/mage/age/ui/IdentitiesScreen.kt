@@ -100,6 +100,7 @@ fun IdentitiesScreen(
                     )
                 }
                 Text(shortKey(identity.recipient), style = MaterialTheme.typography.bodyMedium)
+                Text(Recipients.fingerprint(identity.recipient), style = MaterialTheme.typography.bodySmall)
                 Text(
                     "Created ${DateFormat.getDateInstance().format(Date(identity.createdAt))}",
                     style = MaterialTheme.typography.bodySmall,

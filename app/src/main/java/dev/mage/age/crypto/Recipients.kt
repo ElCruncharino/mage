@@ -94,5 +94,11 @@ object Recipients {
                 .encodeToString(digest)
     }
 
+    /** True if [scanned] is a key whose fingerprint equals [key]'s. Anything that isn't a key is a mismatch. */
+    fun matchesScan(
+        scanned: String,
+        key: String,
+    ): Boolean = runCatching { fingerprint(canonical(fromScan(scanned))) == fingerprint(key) }.getOrDefault(false)
+
     private val WHITESPACE = Regex("\\s+")
 }
