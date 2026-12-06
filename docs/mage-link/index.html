@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-4aPb/ZujC4MrAE0Mkew9/bZsRitiLe19AsixvUnjzR0='; style-src 'sha256-CsrZN9bkUSOAF1qKR5bO8y2zD6azLjaCelVCixHH2CY='; connect-src 'none'; img-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Mage: public key</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    code { word-break: break-all; display: block; background: #f3f3f3; padding: 0.75rem; border-radius: 6px; }
+    button, a.button { font: inherit; padding: 0.5rem 0.9rem; margin-right: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Mage</h1>
+  <p>This link carries a public key for age encryption. If Mage is installed, Android opens this link in the app.</p>
+  <p id="key-area"></p>
+  <p>
+    <a class="button" href="https://github.com/ElCruncharino/mage/releases">Get Mage</a>
+    <a href="https://github.com/ElCruncharino/mage">Source code</a>
+  </p>
+  <script>
+    // The key lives in the URL fragment, which browsers never send to the server.
+    // Only bech32 age recipients (age1..., age1pq1...) are shown. Anything else is ignored.
+    var key = '';
+    try { key = decodeURIComponent(location.hash.slice(1)); } catch (e) { key = ''; } // malformed % escapes
+    var area = document.getElementById('key-area');
+    if (/^age1(pq1)?[qpzry9x8gf2tvdw0s3jn54khce6mua7l]+$/i.test(key)) {
+      var code = document.createElement('code');
+      code.textContent = key.toLowerCase();
+      area.appendChild(code);
+      var copy = document.createElement('button');
+      copy.textContent = 'Copy key';
+      copy.onclick = function () { navigator.clipboard.writeText(code.textContent); };
+      area.appendChild(copy);
+    }
+  </script>
+</body>
+</html>

@@ -33,7 +33,7 @@ data class LaunchTarget(
 object IntentRouter {
     const val EXTRA_START_DEST = "dev.mage.age.START_DEST"
     private const val APP_LINK_HOST = "elcruncharino.github.io"
-    private const val APP_LINK_PATH = "/mage-link"
+    private const val APP_LINK_PATH = "/mage/mage-link"
 
     /** True for links to the key page this app handles (see the intent filter in the manifest). */
     fun isAppLink(
@@ -121,7 +121,7 @@ object IntentRouter {
     }
 
     /**
-     * The public key carried in an app link's fragment (`https://elcruncharino.github.io/mage-link/#age1...`),
+     * The public key carried in an app link's fragment (`https://elcruncharino.github.io/mage/mage-link/#age1...`),
      * or null unless it parses as a valid age or post-quantum recipient. SSH keys, private keys, and
      * malformed keys are all ignored.
      */

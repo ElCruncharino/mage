@@ -40,11 +40,11 @@ class IntentRouterTest {
 
     @Test
     fun isAppLink_matchesOnlyTheKeyPage() {
-        assertTrue(IntentRouter.isAppLink("elcruncharino.github.io", "/mage-link/"))
-        assertTrue(IntentRouter.isAppLink("elcruncharino.github.io", "/mage-link"))
+        assertTrue(IntentRouter.isAppLink("elcruncharino.github.io", "/mage/mage-link/"))
+        assertTrue(IntentRouter.isAppLink("elcruncharino.github.io", "/mage/mage-link"))
         assertFalse(IntentRouter.isAppLink("elcruncharino.github.io", "/other/"))
-        assertFalse(IntentRouter.isAppLink("elcruncharino.github.io", "/mage-linkx"))
-        assertFalse(IntentRouter.isAppLink("example.com", "/mage-link/"))
+        assertFalse(IntentRouter.isAppLink("elcruncharino.github.io", "/mage/mage-linkx"))
+        assertFalse(IntentRouter.isAppLink("example.com", "/mage/mage-link/"))
         assertFalse(IntentRouter.isAppLink(null, null))
     }
 }
