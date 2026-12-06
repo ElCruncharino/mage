@@ -29,7 +29,7 @@ data class LaunchTarget(
  */
 object IntentRouter {
     const val EXTRA_START_DEST = "dev.mage.age.START_DEST"
-    const val APP_LINK_HOST = "mage.haghiri.net"
+    val APP_LINK_HOSTS = setOf("mage.haghiri.net", "elcruncharino.github.io")
 
     fun route(intent: Intent?): LaunchTarget {
         if (intent == null) return LaunchTarget(LaunchTarget.Destination.HOME)
@@ -76,7 +76,7 @@ object IntentRouter {
 
             Intent.ACTION_VIEW -> {
                 val uri = intent.data
-                if (uri?.host == APP_LINK_HOST) {
+                if (uri?.host in APP_LINK_HOSTS) {
                     // ponytail: placeholder. The key in the fragment isn't wired into the UI yet; the
                     // confirm-before-adding flow comes next, so this lands on Home for now.
                     LaunchTarget(LaunchTarget.Destination.HOME)
