@@ -226,6 +226,13 @@ fun EncryptScreen(
                     "Add the public keys of who should be able to open this file — age (age1…) or " +
                         "SSH (ssh-ed25519 / ssh-rsa) keys.",
             )
+            if (chosen.any { Recipients.kindOf(it) != Recipients.Kind.PQ }) {
+                Text(
+                    "Not post-quantum: a future quantum computer could decrypt this file.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
         } else {
             SecurePasswordField(
                 label = "Passphrase",

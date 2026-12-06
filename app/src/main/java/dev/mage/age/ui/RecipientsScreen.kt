@@ -137,7 +137,12 @@ fun RecipientsScreen(container: AppContainer) {
                         .onSuccess {
                             reload()
                             status = OpStatus.Success("Recipient saved")
-                        }.onFailure { status = OpStatus.Error("Not a valid age or SSH public key") }
+                        }.onFailure {
+                            val tag = Recipients.kindOf(key) == Recipients.Kind.TAG
+                            val message =
+                                if (tag) "Hardware-key recipients (age1tag…) aren't supported yet" else "Not a valid age or SSH public key"
+                            status = OpStatus.Error(message)
+                        }
                 }
             },
         )
