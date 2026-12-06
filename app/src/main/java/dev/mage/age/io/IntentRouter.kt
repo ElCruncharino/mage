@@ -39,17 +39,7 @@ object IntentRouter {
     const val DEFAULT_LINK_BASE = "https://$APP_LINK_HOST$APP_LINK_PATH/"
 
     /** The link that carries [key] in its fragment. The key never reaches the server. */
-    fun linkFor(
-        key: String,
-        base: String = DEFAULT_LINK_BASE,
-    ): String = "${base.trimEnd('/')}/#$key"
-
-    /** True for an https URL with a host and no query or fragment. Used to validate a custom link page. */
-    fun isHttpsBase(text: String): Boolean =
-        runCatching {
-            val uri = java.net.URI(text.trim())
-            uri.scheme == "https" && uri.host != null && uri.rawQuery == null && uri.rawFragment == null
-        }.getOrDefault(false)
+    fun linkFor(key: String): String = "$DEFAULT_LINK_BASE#$key"
 
     /**
      * The key from a pasted https link (any host), read locally with no network call. The key is

@@ -81,5 +81,18 @@ object Recipients {
         return if (t.startsWith("AGE1", ignoreCase = true)) t.lowercase() else t
     }
 
+    /** Fingerprint in the same shape as `ssh-keygen -l`: SHA256 of the key text, base64, no padding. */
+    fun fingerprint(key: String): String {
+        val digest =
+            java.security.MessageDigest
+                .getInstance("SHA-256")
+                .digest(key.toByteArray())
+        return "SHA256:" +
+            java.util.Base64
+                .getEncoder()
+                .withoutPadding()
+                .encodeToString(digest)
+    }
+
     private val WHITESPACE = Regex("\\s+")
 }

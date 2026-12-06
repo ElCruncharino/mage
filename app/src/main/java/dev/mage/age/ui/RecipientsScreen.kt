@@ -42,7 +42,6 @@ import dev.mage.age.store.SavedRecipient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.security.MessageDigest
 
 @Composable
 fun RecipientsScreen(
@@ -116,6 +115,7 @@ fun RecipientsScreen(
         recipients.forEach { recipient ->
             SectionCard(recipient.label) {
                 Text(shortKey(recipient.recipient), style = MaterialTheme.typography.bodyMedium)
+                Text(Recipients.fingerprint(recipient.recipient), style = MaterialTheme.typography.bodySmall)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = { qrFor = recipient }) { Text("Show QR") }
                     OutlinedButton(onClick = {
@@ -127,7 +127,7 @@ fun RecipientsScreen(
                     if (container.settings.shareKeyLinks) {
                         OutlinedButton(onClick = {
                             context.startActivity(
-                                ShareSheet.shareText(IntentRouter.linkFor(recipient.recipient, container.settings.linkBase)),
+                                ShareSheet.shareText(IntentRouter.linkFor(recipient.recipient)),
                             )
                         }) { Text("Link") }
                     }
@@ -173,14 +173,6 @@ fun RecipientsScreen(
     }
 }
 
-/** Short SHA-256 fingerprint so a sender and recipient can compare keys out of band. */
-private fun fingerprint(key: String): String =
-    MessageDigest
-        .getInstance("SHA-256")
-        .digest(key.toByteArray())
-        .take(8)
-        .joinToString(" ") { "%02X".format(it) }
-
 @Composable
 private fun AddRecipientDialog(
     initialKey: String,
@@ -200,7 +192,8 @@ private fun AddRecipientDialog(
                 // A link can carry any key, so say where it came from and make the key fixed.
                 if (linked) {
                     Text(
-                        "This key came from a link, not from you. Check the fingerprint with the sender before saving: ${fingerprint(key)}",
+                        "This key came from a link, not from you. Check the fingerprint with the sender before saving:\n" +
+                            Recipients.fingerprint(key),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }

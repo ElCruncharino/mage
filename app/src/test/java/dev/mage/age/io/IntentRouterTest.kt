@@ -58,16 +58,6 @@ class IntentRouterTest {
     }
 
     @Test
-    fun customLinkBase_isBuiltOnAndValidated() {
-        assertEquals("https://relay.example/k/#$pq", IntentRouter.linkFor(pq, "https://relay.example/k"))
-        assertTrue(IntentRouter.isHttpsBase("https://relay.example/k/"))
-        assertFalse(IntentRouter.isHttpsBase("http://relay.example/k/"))
-        assertFalse(IntentRouter.isHttpsBase("https://relay.example/k?x=1"))
-        assertFalse(IntentRouter.isHttpsBase("https://relay.example/k#frag"))
-        assertFalse(IntentRouter.isHttpsBase("not a url"))
-    }
-
-    @Test
     fun isAppLink_matchesOnlyTheKeyPage() {
         assertTrue(IntentRouter.isAppLink("elcruncharino.github.io", "/mage/mage-link/"))
         assertTrue(IntentRouter.isAppLink("elcruncharino.github.io", "/mage/mage-link"))
