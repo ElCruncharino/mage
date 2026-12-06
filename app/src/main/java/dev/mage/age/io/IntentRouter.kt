@@ -9,12 +9,15 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Parcelable
+import dev.mage.age.crypto.Recipients
 
 /** Where the app should open, and with what payload, given the launching intent. */
 data class LaunchTarget(
     val destination: Destination,
     val fileUris: List<Uri> = emptyList(),
     val sharedText: String? = null,
+    // A public key from an app link, offered in the add-recipient dialog. Never saved without Save.
+    val importRecipient: String? = null,
 ) {
     enum class Destination { HOME, ENCRYPT, DECRYPT }
 }
@@ -29,6 +32,14 @@ data class LaunchTarget(
  */
 object IntentRouter {
     const val EXTRA_START_DEST = "dev.mage.age.START_DEST"
+    private const val APP_LINK_HOST = "elcruncharino.github.io"
+    private const val APP_LINK_PATH = "/mage/mage-link"
+
+    /** True for links to the key page this app handles (see the intent filter in the manifest). */
+    fun isAppLink(
+        host: String?,
+        path: String?,
+    ): Boolean = host == APP_LINK_HOST && path?.let { it == APP_LINK_PATH || it.startsWith("$APP_LINK_PATH/") } == true
 
     fun route(intent: Intent?): LaunchTarget {
         if (intent == null) return LaunchTarget(LaunchTarget.Destination.HOME)
@@ -74,9 +85,13 @@ object IntentRouter {
             }
 
             Intent.ACTION_VIEW -> {
-                // Opening a file directly (e.g. a .age from a file manager) -> decrypt it.
                 val uri = intent.data
-                LaunchTarget(LaunchTarget.Destination.DECRYPT, listOfNotNull(uri))
+                if (isAppLink(uri?.host, uri?.path)) {
+                    LaunchTarget(LaunchTarget.Destination.HOME, importRecipient = keyFromFragment(uri?.fragment))
+                } else {
+                    // Opening a file directly (e.g. a .age from a file manager) -> decrypt it.
+                    LaunchTarget(LaunchTarget.Destination.DECRYPT, listOfNotNull(uri))
+                }
             }
 
             else -> {
@@ -103,6 +118,17 @@ object IntentRouter {
                 LaunchTarget(dest)
             }
         }
+    }
+
+    /**
+     * The public key carried in an app link's fragment (`https://elcruncharino.github.io/mage/mage-link/#age1...`),
+     * or null unless it parses as a valid age or post-quantum recipient. SSH keys, private keys, and
+     * malformed keys are all ignored.
+     */
+    fun keyFromFragment(fragment: String?): String? {
+        val text = Recipients.fromScan(fragment.orEmpty())
+        val publicKey = Recipients.kindOf(text) in setOf(Recipients.Kind.AGE, Recipients.Kind.PQ)
+        return text.takeIf { publicKey && runCatching { Recipients.canonical(text) }.isSuccess }
     }
 
     private inline fun <reified T : Parcelable> Intent.parcelable(key: String): T? =
