@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import dev.mage.age.qr.QrEncoder
 import kotlinx.coroutines.launch
@@ -45,10 +46,11 @@ fun QrDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                // Draw the bitmap at its own pixel size so every module stays a whole number of pixels.
                 Image(
                     bitmap = bitmap,
                     contentDescription = "QR code for $title",
-                    modifier = Modifier.size(240.dp),
+                    modifier = Modifier.size(with(LocalDensity.current) { bitmap.width.toDp() }),
                 )
                 Text(value, style = MaterialTheme.typography.bodySmall)
             }

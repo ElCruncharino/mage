@@ -27,19 +27,20 @@ object QrEncoder {
             )
         // Uppercase bech32 packs into a much smaller QR code. The scanner lowercases it again.
         val payload = if (text.startsWith("age1")) text.uppercase() else text
-        val matrix = QRCodeWriter().encode(payload, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
-        val w = matrix.width
-        val h = matrix.height
+        // Whole pixels per module. A fractional scale blurs module edges, and scanners then fail.
+        val matrix = QRCodeWriter().encode(payload, BarcodeFormat.QR_CODE, 0, 0, hints)
+        val scale = maxOf(1, sizePx / matrix.width)
+        val w = matrix.width * scale
         // setPixels in row chunks is much faster than per-pixel setPixel for a full QR.
-        val pixels = IntArray(w * h)
-        for (y in 0 until h) {
+        val pixels = IntArray(w * w)
+        for (y in 0 until w) {
             val offset = y * w
             for (x in 0 until w) {
-                pixels[offset + x] = if (matrix.get(x, y)) Color.BLACK else Color.WHITE
+                pixels[offset + x] = if (matrix.get(x / scale, y / scale)) Color.BLACK else Color.WHITE
             }
         }
-        return createBitmap(w, h).apply {
-            setPixels(pixels, 0, w, 0, 0, w, h)
+        return createBitmap(w, w).apply {
+            setPixels(pixels, 0, w, 0, 0, w, w)
         }
     }
 }
