@@ -62,7 +62,7 @@ fun RecipientsScreen(container: AppContainer) {
         QrScanner(
             onResult = { text ->
                 scanning = false
-                val trimmed = text.trim()
+                val trimmed = Recipients.fromScan(text)
                 if (Recipients.looksLikeRecipient(trimmed)) {
                     prefillKey = trimmed
                     showAdd = true

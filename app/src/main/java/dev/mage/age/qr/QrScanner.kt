@@ -75,6 +75,8 @@ fun QrScanner(
 
     val previewView = remember { PreviewView(context) }
     val executor = remember { Executors.newSingleThreadExecutor() }
+    // (frames received, frames needed) while an animated multi-part code is being read.
+    var progress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
 
     DisposableEffect(granted) {
         var provider: ProcessCameraProvider? = null
@@ -91,7 +93,14 @@ fun QrScanner(
                         .Builder()
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                         .build()
-                        .also { it.setAnalyzer(executor, QrAnalyzer(onResult)) }
+                        .also {
+                            it.setAnalyzer(
+                                executor,
+                                QrAnalyzer(onResult) { received, expected ->
+                                    ContextCompat.getMainExecutor(context).execute { progress = received to expected }
+                                },
+                            )
+                        }
                 runCatching {
                     provider?.unbindAll()
                     provider?.bindToLifecycle(
@@ -112,6 +121,13 @@ fun QrScanner(
     Box(Modifier.fillMaxSize()) {
         if (granted) {
             AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
+            progress?.let { (received, expected) ->
+                Text(
+                    if (expected > 0) "Reading animated code: $received of $expected frames" else "Reading animated code",
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.align(Alignment.TopCenter).padding(24.dp),
+                )
+            }
             Button(
                 onClick = onClose,
                 modifier = Modifier.align(Alignment.BottomCenter).padding(24.dp),
@@ -136,14 +152,19 @@ fun QrScanner(
     }
 }
 
-/** ZXing analyzer that decodes the luminance plane of each frame, reporting the first QR found. */
+/**
+ * ZXing analyzer that decodes the luminance plane of each frame. A plain code is reported at once; an
+ * animated (UR) sequence is reported only when every frame has been read.
+ */
 private class QrAnalyzer(
     private val onDecoded: (String) -> Unit,
+    private val onProgress: (received: Int, expected: Int) -> Unit,
 ) : ImageAnalysis.Analyzer {
     private val reader =
         MultiFormatReader().apply {
             setHints(mapOf(DecodeHintType.POSSIBLE_FORMATS to listOf(BarcodeFormat.QR_CODE)))
         }
+    private val parts = MultipartQr.Decoder()
 
     @Volatile private var done = false
 
@@ -168,10 +189,17 @@ private class QrAnalyzer(
                     image.height,
                     false,
                 )
-            val result = reader.decodeWithState(BinaryBitmap(HybridBinarizer(source)))
-            if (!done) {
+            val text = reader.decodeWithState(BinaryBitmap(HybridBinarizer(source))).text
+            if (MultipartQr.isFrame(text)) {
+                val key = parts.receive(text)
+                onProgress(parts.received, parts.expected)
+                if (key != null && !done) {
+                    done = true
+                    onDecoded(key)
+                }
+            } else if (!done) {
                 done = true
-                onDecoded(result.text)
+                onDecoded(text)
             }
         } catch (_: NotFoundException) {
             // No QR in this frame; keep scanning.
