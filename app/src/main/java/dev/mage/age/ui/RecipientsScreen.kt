@@ -39,6 +39,7 @@ import dev.mage.age.store.SavedRecipient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.security.MessageDigest
 
 @Composable
 fun RecipientsScreen(
@@ -51,17 +52,11 @@ fun RecipientsScreen(
     var recipients by remember { mutableStateOf<List<SavedRecipient>>(emptyList()) }
     var status by remember { mutableStateOf<OpStatus>(OpStatus.Idle) }
     var scanning by remember { mutableStateOf(false) }
-    var showAdd by remember { mutableStateOf(false) }
-    var prefillKey by remember { mutableStateOf("") }
+    // A key from an app link opens the add dialog straight away. It saves only when the user taps Save.
+    var showAdd by remember { mutableStateOf(importRecipient != null) }
+    var prefillKey by remember { mutableStateOf(importRecipient.orEmpty()) }
+    var fromLink by remember { mutableStateOf(importRecipient != null) }
     var qrFor by remember { mutableStateOf<SavedRecipient?>(null) }
-
-    // A key from an app link opens the add dialog, which saves only when the user taps Save.
-    LaunchedEffect(importRecipient) {
-        importRecipient?.let {
-            prefillKey = it
-            showAdd = true
-        }
-    }
 
     suspend fun reload() {
         recipients = withContext(Dispatchers.IO) { container.recipients.list() }
@@ -76,6 +71,7 @@ fun RecipientsScreen(
                 val trimmed = Recipients.fromScan(text)
                 if (Recipients.looksLikeRecipient(trimmed)) {
                     prefillKey = trimmed
+                    fromLink = false
                     showAdd = true
                 } else {
                     status = OpStatus.Error("That QR isn't an age or SSH recipient")
@@ -93,6 +89,7 @@ fun RecipientsScreen(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = {
                 prefillKey = ""
+                fromLink = false
                 showAdd = true
             }) { Text("Add") }
             OutlinedButton(onClick = {
@@ -140,6 +137,7 @@ fun RecipientsScreen(
     if (showAdd) {
         AddRecipientDialog(
             initialKey = prefillKey,
+            fromLink = fromLink,
             onDismiss = { showAdd = false },
             onConfirm = { label, key ->
                 showAdd = false
@@ -164,9 +162,18 @@ fun RecipientsScreen(
     }
 }
 
+/** Short SHA-256 fingerprint so a sender and recipient can compare keys out of band. */
+private fun fingerprint(key: String): String =
+    MessageDigest
+        .getInstance("SHA-256")
+        .digest(key.toByteArray())
+        .take(8)
+        .joinToString(" ") { "%02X".format(it) }
+
 @Composable
 private fun AddRecipientDialog(
     initialKey: String,
+    fromLink: Boolean,
     onDismiss: () -> Unit,
     onConfirm: (String, String) -> Unit,
 ) {
@@ -177,6 +184,13 @@ private fun AddRecipientDialog(
         title = { Text("Add recipient") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // A link can carry any key, so say where it came from and make the key fixed.
+                if (fromLink) {
+                    Text(
+                        "This key came from a link, not from you. Check the fingerprint with the sender before saving: ${fingerprint(key)}",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
                 OutlinedTextField(
                     value = label,
                     onValueChange = { label = it },
@@ -187,6 +201,7 @@ private fun AddRecipientDialog(
                 OutlinedTextField(
                     value = key,
                     onValueChange = { key = it },
+                    readOnly = fromLink,
                     label = { Text("age1… or ssh-… public key") },
                     modifier = Modifier.fillMaxWidth(),
                 )

@@ -34,6 +34,8 @@ class IntentRouterTest {
         assertNull(IntentRouter.keyFromFragment("AGE-SECRET-KEY-1QQQQ")) // a private key must never be accepted
         assertNull(IntentRouter.keyFromFragment("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDUMMY"))
         assertNull(IntentRouter.keyFromFragment("https://example.com"))
+        assertNull(IntentRouter.keyFromFragment("age1notarealkeyatall"))
+        assertNull(IntentRouter.keyFromFragment(classic.dropLast(1) + "q")) // one character off: bad checksum
     }
 
     @Test
@@ -41,6 +43,7 @@ class IntentRouterTest {
         assertTrue(IntentRouter.isAppLink("elcruncharino.github.io", "/mage-link/"))
         assertTrue(IntentRouter.isAppLink("elcruncharino.github.io", "/mage-link"))
         assertFalse(IntentRouter.isAppLink("elcruncharino.github.io", "/other/"))
+        assertFalse(IntentRouter.isAppLink("elcruncharino.github.io", "/mage-linkx"))
         assertFalse(IntentRouter.isAppLink("example.com", "/mage-link/"))
         assertFalse(IntentRouter.isAppLink(null, null))
     }

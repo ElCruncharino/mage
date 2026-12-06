@@ -39,7 +39,7 @@ object IntentRouter {
     fun isAppLink(
         host: String?,
         path: String?,
-    ): Boolean = host == APP_LINK_HOST && path?.startsWith(APP_LINK_PATH) == true
+    ): Boolean = host == APP_LINK_HOST && (path == APP_LINK_PATH || path?.startsWith("$APP_LINK_PATH/") == true)
 
     fun route(intent: Intent?): LaunchTarget {
         if (intent == null) return LaunchTarget(LaunchTarget.Destination.HOME)
@@ -121,14 +121,14 @@ object IntentRouter {
     }
 
     /**
-     * The public key carried in an app link's fragment (`https://mage.haghiri.net/#age1...`), or null
-     * if the fragment isn't an age or post-quantum recipient. Only public keys are accepted; SSH keys
-     * and anything else are ignored.
+     * The public key carried in an app link's fragment (`https://elcruncharino.github.io/mage-link/#age1...`),
+     * or null unless it parses as a valid age or post-quantum recipient. SSH keys, private keys, and
+     * malformed keys are all ignored.
      */
     fun keyFromFragment(fragment: String?): String? {
         val text = Recipients.fromScan(fragment.orEmpty())
-        val kind = Recipients.kindOf(text)
-        return if (kind == Recipients.Kind.AGE || kind == Recipients.Kind.PQ) text else null
+        val publicKey = Recipients.kindOf(text) in setOf(Recipients.Kind.AGE, Recipients.Kind.PQ)
+        return text.takeIf { publicKey && runCatching { Recipients.canonical(text) }.isSuccess }
     }
 
     private inline fun <reified T : Parcelable> Intent.parcelable(key: String): T? =
