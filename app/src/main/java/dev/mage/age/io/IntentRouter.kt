@@ -39,7 +39,7 @@ object IntentRouter {
     fun isAppLink(
         host: String?,
         path: String?,
-    ): Boolean = host == APP_LINK_HOST && (path == APP_LINK_PATH || path?.startsWith("$APP_LINK_PATH/") == true)
+    ): Boolean = host == APP_LINK_HOST && path?.let { it == APP_LINK_PATH || it.startsWith("$APP_LINK_PATH/") } == true
 
     fun route(intent: Intent?): LaunchTarget {
         if (intent == null) return LaunchTarget(LaunchTarget.Destination.HOME)
