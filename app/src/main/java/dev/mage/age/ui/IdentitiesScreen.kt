@@ -270,7 +270,7 @@ private fun GenerateDialog(
     onConfirm: (String, Boolean) -> Unit,
 ) {
     var label by remember { mutableStateOf("") }
-    var postQuantum by remember { mutableStateOf(false) }
+    var postQuantum by remember { mutableStateOf(true) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Generate identity") },
