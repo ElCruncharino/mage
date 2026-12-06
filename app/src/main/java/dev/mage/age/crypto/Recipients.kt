@@ -13,7 +13,7 @@ import kage.crypto.x25519.X25519Recipient
 // Post-quantum recipients (age1pq…) can't be mixed with any other recipient on a file; the Encrypt
 // screen enforces that. Passphrase (scrypt) recipients are handled separately in [Passphrase].
 object Recipients {
-    enum class Kind { AGE, PQ, SSH }
+    enum class Kind { AGE, PQ, SSH, TAG }
 
     fun parse(text: String): Recipient {
         val t = text.trim()
@@ -23,6 +23,8 @@ object Recipients {
             Kind.PQ -> MlKem768X25519Recipient.decode(t)
 
             Kind.SSH -> SshKey.parseRecipient(t)
+
+            Kind.TAG -> throw IllegalArgumentException("Hardware-key recipients (age1tag…) aren't supported yet")
 
             null -> throw IllegalArgumentException(
                 "Not an age, post-quantum age, or SSH (ssh-ed25519 / ssh-rsa) public key",
@@ -39,6 +41,10 @@ object Recipients {
 
             Kind.PQ -> {
                 MlKem768X25519Recipient.decode(t).encodeToString()
+            }
+
+            Kind.TAG -> {
+                throw IllegalArgumentException("Hardware-key recipients (age1tag…) aren't supported yet")
             }
 
             Kind.SSH -> {
@@ -60,6 +66,7 @@ object Recipients {
         val t = text.trim()
         return when {
             t.startsWith("age1pq") -> Kind.PQ
+            t.startsWith("age1tag") -> Kind.TAG
             t.startsWith("age1") -> Kind.AGE
             t.startsWith("ssh-ed25519 ") || t.startsWith("ssh-rsa ") -> Kind.SSH
             else -> null

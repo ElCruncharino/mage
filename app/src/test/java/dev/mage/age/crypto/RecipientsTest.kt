@@ -143,4 +143,16 @@ class RecipientsTest {
             // good
         }
     }
+
+    @Test
+    fun hardwareTagRecipients_areRecognizedButNotSupported() {
+        val tag = "age1tag1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq"
+        assertEquals(Recipients.Kind.TAG, Recipients.kindOf(tag))
+        try {
+            Recipients.parse(tag)
+            fail("expected hardware-key recipients to be rejected")
+        } catch (e: IllegalArgumentException) {
+            assertTrue(e.message!!.contains("aren't supported yet"))
+        }
+    }
 }

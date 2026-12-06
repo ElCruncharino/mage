@@ -182,7 +182,14 @@ fun IdentitiesScreen(
                         }
                     }.onSuccess {
                         reload()
-                        status = OpStatus.Success("Identity imported")
+                        status =
+                            if (it.recipient.startsWith("age1pq")) {
+                                OpStatus.Success("Identity imported")
+                            } else {
+                                OpStatus.Error(
+                                    "Imported a classic key. It isn't post-quantum, so a future quantum computer could decrypt files made for it.",
+                                )
+                            }
                     }.onFailure {
                         status =
                             OpStatus.Error(
