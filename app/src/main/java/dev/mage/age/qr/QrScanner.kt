@@ -75,8 +75,8 @@ fun QrScanner(
 
     val previewView = remember { PreviewView(context) }
     val executor = remember { Executors.newSingleThreadExecutor() }
-    // (frames received, frames needed) while an animated multi-part code is being read.
-    var progress by remember { mutableStateOf<Pair<Int, Int>?>(null) }
+    // Shown while an animated multi-part code is being read.
+    var progress by remember { mutableStateOf("") }
 
     DisposableEffect(granted) {
         var provider: ProcessCameraProvider? = null
@@ -97,7 +97,16 @@ fun QrScanner(
                             it.setAnalyzer(
                                 executor,
                                 QrAnalyzer(onResult) { received, expected ->
-                                    ContextCompat.getMainExecutor(context).execute { progress = received to expected }
+                                    ContextCompat.getMainExecutor(context).execute {
+                                        progress =
+                                            if (expected >
+                                                0
+                                            ) {
+                                                "Reading animated code: $received of $expected frames"
+                                            } else {
+                                                "Reading animated code"
+                                            }
+                                    }
                                 },
                             )
                         }
@@ -121,12 +130,8 @@ fun QrScanner(
     Box(Modifier.fillMaxSize()) {
         if (granted) {
             AndroidView(factory = { previewView }, modifier = Modifier.fillMaxSize())
-            progress?.let { (received, expected) ->
-                Text(
-                    if (expected > 0) "Reading animated code: $received of $expected frames" else "Reading animated code",
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.align(Alignment.TopCenter).padding(24.dp),
-                )
+            if (progress.isNotEmpty()) {
+                Text(progress, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.align(Alignment.TopCenter).padding(24.dp))
             }
             Button(
                 onClick = onClose,

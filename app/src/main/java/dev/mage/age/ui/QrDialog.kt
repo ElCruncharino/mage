@@ -55,13 +55,13 @@ fun QrDialog(
     // As large as the dialog allows, drawn at whole pixels (see QrEncoder).
     val sizePx = with(density) { (LocalConfiguration.current.screenWidthDp.dp - 96.dp).roundToPx() }
     val animated = MultipartQr.needsMultipart(value)
-    val still = remember(value, sizePx) { if (animated) null else QrEncoder.encode(value, sizePx).asImageBitmap() }
+    // One frame for a plain key, or a cycle of frames for an animated one.
     var frame by remember(value, sizePx) { mutableStateOf<ImageBitmap?>(null) }
     LaunchedEffect(value, sizePx) {
-        if (!animated) return@LaunchedEffect
-        val encoder = MultipartQr.encoder(value)
+        val encoder = if (animated) MultipartQr.encoder(value) else null
         while (true) {
-            frame = withContext(Dispatchers.Default) { QrEncoder.encode(encoder.nextPart(), sizePx).asImageBitmap() }
+            frame = withContext(Dispatchers.Default) { QrEncoder.encode(encoder?.nextPart() ?: value, sizePx).asImageBitmap() }
+            if (encoder == null) break
             delay(FRAME_MS)
         }
     }
@@ -74,7 +74,7 @@ fun QrDialog(
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                (still ?: frame)?.let { image ->
+                frame?.let { image ->
                     Image(
                         bitmap = image,
                         contentDescription = "QR code for $title",
