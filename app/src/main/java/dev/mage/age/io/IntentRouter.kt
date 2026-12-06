@@ -35,6 +35,9 @@ object IntentRouter {
     private const val APP_LINK_HOST = "elcruncharino.github.io"
     private const val APP_LINK_PATH = "/mage/mage-link"
 
+    /** The app link that carries [key] in its fragment. The key never reaches the server. */
+    fun linkFor(key: String): String = "https://$APP_LINK_HOST$APP_LINK_PATH/#$key"
+
     /** True for links to the key page this app handles (see the intent filter in the manifest). */
     fun isAppLink(
         host: String?,

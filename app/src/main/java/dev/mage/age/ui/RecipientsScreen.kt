@@ -31,9 +31,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import dev.mage.age.AppContainer
 import dev.mage.age.crypto.Recipients
+import dev.mage.age.io.IntentRouter
+import dev.mage.age.io.ShareSheet
 import dev.mage.age.qr.QrScanner
 import dev.mage.age.store.SavedRecipient
 import kotlinx.coroutines.Dispatchers
@@ -47,6 +50,7 @@ fun RecipientsScreen(
     importRecipient: String? = null,
 ) {
     val scope = rememberCoroutineScope()
+    val context = LocalContext.current
     val clipboard = LocalClipboard.current
 
     var recipients by remember { mutableStateOf<List<SavedRecipient>>(emptyList()) }
@@ -120,6 +124,9 @@ fun RecipientsScreen(
                             status = OpStatus.Success("Copied")
                         }
                     }) { Text("Copy") }
+                    OutlinedButton(onClick = {
+                        context.startActivity(ShareSheet.shareText(IntentRouter.linkFor(recipient.recipient)))
+                    }) { Text("Link") }
                     TextButton(onClick = {
                         scope.launch {
                             withContext(Dispatchers.IO) { container.recipients.delete(recipient.id) }

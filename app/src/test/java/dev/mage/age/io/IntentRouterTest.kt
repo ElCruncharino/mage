@@ -39,6 +39,15 @@ class IntentRouterTest {
     }
 
     @Test
+    fun linkFor_roundTripsThroughTheRouter() {
+        for (key in listOf(classic, pq)) {
+            val link = java.net.URI(IntentRouter.linkFor(key))
+            assertTrue(IntentRouter.isAppLink(link.host, link.path))
+            assertEquals(key, IntentRouter.keyFromFragment(link.fragment))
+        }
+    }
+
+    @Test
     fun isAppLink_matchesOnlyTheKeyPage() {
         assertTrue(IntentRouter.isAppLink("elcruncharino.github.io", "/mage/mage-link/"))
         assertTrue(IntentRouter.isAppLink("elcruncharino.github.io", "/mage/mage-link"))
