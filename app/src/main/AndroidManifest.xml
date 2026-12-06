@@ -31,14 +31,14 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- Verified https links (see /.well-known/assetlinks.json on each host). The github.io host
-                 is a fallback in case the custom domain lapses. -->
+            <!-- Verified https links to the key page at elcruncharino.github.io/mage-link/. The root site
+                 of that repo serves /.well-known/assetlinks.json, which Android checks before it opens
+                 these links in Mage. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="https" android:host="mage.haghiri.net" android:pathPrefix="/" />
-                <data android:scheme="https" android:host="elcruncharino.github.io" android:pathPrefix="/" />
+                <data android:scheme="https" android:host="elcruncharino.github.io" android:pathPrefix="/mage-link" />
             </intent-filter>
             <!-- Long-press launcher shortcuts (Encrypt / Decrypt) -->
             <meta-data

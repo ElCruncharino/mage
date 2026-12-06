@@ -32,7 +32,14 @@ data class LaunchTarget(
  */
 object IntentRouter {
     const val EXTRA_START_DEST = "dev.mage.age.START_DEST"
-    val APP_LINK_HOSTS = setOf("mage.haghiri.net", "elcruncharino.github.io")
+    private const val APP_LINK_HOST = "elcruncharino.github.io"
+    private const val APP_LINK_PATH = "/mage-link"
+
+    /** True for links to the key page this app handles (see the intent filter in the manifest). */
+    fun isAppLink(
+        host: String?,
+        path: String?,
+    ): Boolean = host == APP_LINK_HOST && path?.startsWith(APP_LINK_PATH) == true
 
     fun route(intent: Intent?): LaunchTarget {
         if (intent == null) return LaunchTarget(LaunchTarget.Destination.HOME)
@@ -79,7 +86,7 @@ object IntentRouter {
 
             Intent.ACTION_VIEW -> {
                 val uri = intent.data
-                if (uri?.host in APP_LINK_HOSTS) {
+                if (isAppLink(uri?.host, uri?.path)) {
                     LaunchTarget(LaunchTarget.Destination.HOME, importRecipient = keyFromFragment(uri?.fragment))
                 } else {
                     // Opening a file directly (e.g. a .age from a file manager) -> decrypt it.

@@ -7,7 +7,9 @@ package dev.mage.age.io
 
 import dev.mage.age.crypto.Identities
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class IntentRouterTest {
@@ -32,5 +34,14 @@ class IntentRouterTest {
         assertNull(IntentRouter.keyFromFragment("AGE-SECRET-KEY-1QQQQ")) // a private key must never be accepted
         assertNull(IntentRouter.keyFromFragment("ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDUMMY"))
         assertNull(IntentRouter.keyFromFragment("https://example.com"))
+    }
+
+    @Test
+    fun isAppLink_matchesOnlyTheKeyPage() {
+        assertTrue(IntentRouter.isAppLink("elcruncharino.github.io", "/mage-link/"))
+        assertTrue(IntentRouter.isAppLink("elcruncharino.github.io", "/mage-link"))
+        assertFalse(IntentRouter.isAppLink("elcruncharino.github.io", "/other/"))
+        assertFalse(IntentRouter.isAppLink("example.com", "/mage-link/"))
+        assertFalse(IntentRouter.isAppLink(null, null))
     }
 }
