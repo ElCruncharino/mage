@@ -31,7 +31,7 @@ android {
         applicationId = 'dev.mage.age'
         minSdk = 26
         targetSdk = 36
-        versionCode = 14
+        versionCode = 15
         versionName = project.version.toString()
         testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
     }
