@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.unit.dp
 import dev.mage.age.AppContainer
 import dev.mage.age.crypto.Recipients
+import dev.mage.age.qr.MultipartQr
 import dev.mage.age.store.VaultIdentity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -239,7 +240,13 @@ fun IdentitiesScreen(
     }
 
     qrFor?.let { identity ->
-        QrDialog(title = identity.label, value = identity.recipient, onDismiss = { qrFor = null })
+        QrDialog(
+            title = identity.label,
+            value = identity.recipient,
+            initialFit = MultipartQr.Fit.fromName(container.settings.qrFit),
+            onFitChange = { container.settings.qrFit = it.name },
+            onDismiss = { qrFor = null },
+        )
     }
 
     pendingDelete?.let { identity ->

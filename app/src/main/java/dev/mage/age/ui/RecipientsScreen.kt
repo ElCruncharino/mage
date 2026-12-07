@@ -37,6 +37,7 @@ import dev.mage.age.AppContainer
 import dev.mage.age.crypto.Recipients
 import dev.mage.age.io.IntentRouter
 import dev.mage.age.io.ShareSheet
+import dev.mage.age.qr.MultipartQr
 import dev.mage.age.qr.QrScanner
 import dev.mage.age.store.SavedRecipient
 import kotlinx.coroutines.Dispatchers
@@ -193,7 +194,13 @@ fun RecipientsScreen(
     }
 
     qrFor?.let { recipient ->
-        QrDialog(title = recipient.label, value = recipient.recipient, onDismiss = { qrFor = null })
+        QrDialog(
+            title = recipient.label,
+            value = recipient.recipient,
+            initialFit = MultipartQr.Fit.fromName(container.settings.qrFit),
+            onFitChange = { container.settings.qrFit = it.name },
+            onDismiss = { qrFor = null },
+        )
     }
 
     verifyFor?.let { recipient ->

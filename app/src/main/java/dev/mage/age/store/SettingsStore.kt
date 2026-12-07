@@ -22,6 +22,11 @@ class SettingsStore(
         get() = prefs.getBoolean(KEY_BIOMETRIC_LOCK, true)
         set(value) = prefs.edit { putBoolean(KEY_BIOMETRIC_LOCK, value) }
 
+    // How animated QR codes are sized: last choice on the QR sheet, default Far (reads further away).
+    var qrFit: String
+        get() = prefs.getString(KEY_QR_FIT, "FAR") ?: "FAR"
+        set(value) = prefs.edit { putString(KEY_QR_FIT, value) }
+
     /** Default state of the "ASCII armor" toggle for new encrypts. */
     var defaultArmor: Boolean
         get() = prefs.getBoolean(KEY_DEFAULT_ARMOR, false)
@@ -79,6 +84,7 @@ class SettingsStore(
     companion object {
         private const val KEY_BIOMETRIC_LOCK = "biometric_lock"
         private const val KEY_DEFAULT_ARMOR = "default_armor"
+        private const val KEY_QR_FIT = "qr_fit"
         private const val KEY_SHARE_KEY_LINKS = "share_key_links"
         private const val KEY_VERIFIED = "verified_fingerprints"
         private const val KEY_INITIALIZED = "initialized"

@@ -32,12 +32,13 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import dev.mage.age.qr.MultipartQr
 import dev.mage.age.qr.QrEncoder
+import dev.mage.age.ui.components.SegmentedButtonGroup
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private const val FRAME_MS = 250L
+private const val FRAME_MS = 100L
 
 /**
  * Shows a public key as a scannable QR plus its text, with a copy action. Keys too long for one code
@@ -47,6 +48,8 @@ private const val FRAME_MS = 250L
 fun QrDialog(
     title: String,
     value: String,
+    initialFit: MultipartQr.Fit = MultipartQr.Fit.FAR,
+    onFitChange: (MultipartQr.Fit) -> Unit = {},
     onDismiss: () -> Unit,
 ) {
     val clipboard = LocalClipboard.current
@@ -57,8 +60,10 @@ fun QrDialog(
     val animated = MultipartQr.needsMultipart(value)
     // One frame for a plain key, or a cycle of frames for an animated one.
     var frame by remember(value, sizePx) { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(value, sizePx) {
-        val encoder = if (animated) MultipartQr.encoder(value) else null
+    // The choice lives here, so the switch updates at once. The caller saves it through onFitChange.
+    var fit by remember(initialFit) { mutableStateOf(initialFit) }
+    LaunchedEffect(value, sizePx, fit) {
+        val encoder = if (animated) MultipartQr.encoder(value, fit) else null
         while (true) {
             frame = withContext(Dispatchers.Default) { QrEncoder.encode(encoder?.nextPart() ?: value, sizePx).asImageBitmap() }
             if (encoder == null) break
@@ -82,7 +87,18 @@ fun QrDialog(
                     )
                 }
                 if (animated) {
-                    Text("Animated code: hold the scanner on it until every frame is read.", style = MaterialTheme.typography.bodySmall)
+                    SegmentedButtonGroup(
+                        options = listOf("Close (fast)", "Far (tolerant)"),
+                        selectedIndex = if (fit == MultipartQr.Fit.CLOSE) 0 else 1,
+                        onSelect = {
+                            fit = if (it == 0) MultipartQr.Fit.CLOSE else MultipartQr.Fit.FAR
+                            onFitChange(fit)
+                        },
+                    )
+                    Text(
+                        "Animated code: hold the scanner on it until every frame is read. Turn screen brightness up for a faster scan.",
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
                 Text(value, style = MaterialTheme.typography.bodySmall)
             }

@@ -76,4 +76,22 @@ class MultipartQrTest {
         assertNull(MultipartQr.textFromCbor(byteArrayOf(0x62, 0x61))) // says 2 bytes, has 1
         assertNull(MultipartQr.textFromCbor(byteArrayOf(0x01))) // not a text string
     }
+
+    @Test
+    fun bothFits_roundTripWithLoss() {
+        for (fit in MultipartQr.Fit.entries) {
+            val encoder = MultipartQr.encoder(pqKey, fit)
+            val decoder = MultipartQr.Decoder()
+            val rng = Random(11)
+            var key: String? = null
+            var sent = 0
+            while (key == null && sent < 2000) {
+                val frame = encoder.nextPart()
+                sent++
+                if (rng.nextDouble() < 0.3) continue
+                key = decoder.receive(frame)
+            }
+            assertEquals("fit $fit", pqKey, key)
+        }
+    }
 }
