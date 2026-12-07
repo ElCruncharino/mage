@@ -134,7 +134,7 @@ dependencies {
     // Animated multi-part QR (UR / MUR fountain codes) for keys too long for one code. Hummingbird is
     // Sparrow Wallet's Java port of Blockchain Commons' bc-ur, Apache-2.0, pure Java (pulls cbor).
     implementation 'com.sparrowwallet:hummingbird:1.8.0'
-    implementation 'androidx.camera:camera-camera2:1.6.1'
+    implementation 'androidx.camera:camera-camera2:1.7.0'
     implementation 'androidx.camera:camera-lifecycle:1.7.0'
     // camera-view pulls in camera-video (unused: Mage only shows a live preview for QR scanning,
     // never records) which drags in androidx.media3 and its ACCESS_NETWORK_STATE permission —
