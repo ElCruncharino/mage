@@ -75,7 +75,7 @@ object CryptoRunner {
         input: Uri,
         dest: File,
     ) = withContext(Dispatchers.IO) {
-        SafIO.openInput(context, input).use { src ->
+        SafIO.openAgeInput(context, input).use { src ->
             FileOutputStream(dest).use { dst ->
                 AgeCrypto.decrypt(identities, src, dst)
             }
@@ -179,7 +179,7 @@ object CryptoRunner {
                     dir.createFile("application/octet-stream", SafIO.suggestDecryptedName(srcName))
                         ?: error("Could not create output file")
                 try {
-                    SafIO.openInput(context, uri).use { src ->
+                    SafIO.openAgeInput(context, uri).use { src ->
                         SafIO.openOutput(context, child.uri).use { dst ->
                             AgeCrypto.decrypt(identities, src, dst)
                         }

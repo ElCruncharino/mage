@@ -112,18 +112,20 @@ fun DecryptScreen(
             ActivityResultContracts.OpenMultipleDocuments(),
         ) { uris ->
             if (uris.isEmpty()) return@rememberLauncherForActivityResult
-            // The system picker can't filter by extension, so restrict to .age files here: keep the
-            // age files, report any others, and never select a non-age file for decryption.
+            // The system picker can't filter by content, so keep files that are age files by name or by
+            // their header (binary or armored), report the rest, and never select a non-age file.
             scope.launch {
-                val named = withContext(Dispatchers.IO) { uris.map { it to SafIO.displayName(context, it) } }
-                val accepted = named.filter { SafIO.isAgeName(it.second) }
-                val rejected = named.filterNot { SafIO.isAgeName(it.second) }
-                if (accepted.isNotEmpty()) inputUris = accepted.map { it.first }
+                val (accepted, rejectedNames) =
+                    withContext(Dispatchers.IO) {
+                        val ok = uris.filter { SafIO.isAgeFile(context, it) }
+                        ok to uris.filterNot { it in ok }.map { SafIO.displayName(context, it) ?: "unnamed file" }
+                    }
+                if (accepted.isNotEmpty()) inputUris = accepted
                 status =
                     when {
-                        rejected.isEmpty() -> OpStatus.Idle
-                        accepted.isEmpty() -> OpStatus.Error("Mage only decrypts .age files.")
-                        else -> OpStatus.Error("Ignored non-.age file(s): ${rejected.mapNotNull { it.second }.joinToString()}")
+                        rejectedNames.isEmpty() -> OpStatus.Idle
+                        accepted.isEmpty() -> OpStatus.Error("Mage only decrypts age files.")
+                        else -> OpStatus.Error("Ignored non-age file(s): ${rejectedNames.joinToString()}")
                     }
             }
         }
@@ -229,10 +231,10 @@ fun DecryptScreen(
             // Mage" share target, which the manifest cannot filter by extension.
             val nonAge =
                 withContext(Dispatchers.IO) {
-                    inputUris.filterNot { SafIO.isAgeName(SafIO.displayName(context, it)) }
+                    inputUris.filterNot { SafIO.isAgeFile(context, it) }
                 }
             if (nonAge.isNotEmpty()) {
-                status = OpStatus.Error("Mage only decrypts .age files.")
+                status = OpStatus.Error("Mage only decrypts age files.")
                 return@launch
             }
 
