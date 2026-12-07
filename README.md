@@ -57,6 +57,11 @@ b72ba7c9b6fe10c0aacc141cde5eb1ffe3e47d7473ca68b9cc339dd0d4fdcfa3
 - Identities are sealed in the Android Keystore (AES-256-GCM, StrongBox where available)
   behind biometric/device-credential auth. Recipients get a small address book with QR
   encode/scan for sharing a public key.
+- Keys too long for one QR code (post-quantum keys) are shown as an animated code. The
+  sender picks Close (fast, for a phone held near the screen) or Far (tolerant, for more
+  distance), and the choice is remembered. The scanner reads either one.
+- Decrypt accepts age files by their content, not only by the `.age` name, including
+  armored messages saved inside an HTML page.
 - Batch mode for encrypting/decrypting more than one file at a time into a folder.
 - Encrypted export/import of your identity vault, so it's not stuck on one device.
 - Hooks into the system: share-sheet targets, the text-selection menu, a `.age`
@@ -64,7 +69,7 @@ b72ba7c9b6fe10c0aacc141cde5eb1ffe3e47d7473ca68b9cc339dd0d4fdcfa3
 
 ## Status
 
-Early. Currently at [v0.1.9](https://github.com/ElCruncharino/mage/releases/tag/v0.1.9),
+Early. Currently at [v0.1.12](https://github.com/ElCruncharino/mage/releases/tag/v0.1.12),
 now also on F-Droid. Built and tested against real kage on a JVM harness plus device
 testing. Not independently audited. Treat it accordingly.
 
