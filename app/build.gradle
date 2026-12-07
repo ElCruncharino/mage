@@ -104,7 +104,7 @@ dependencies {
     // coordinate is satisfied by the kage submodule's composite build (see settings.gradle includeBuild).
     implementation 'com.github.android-password-store:kage'
 
-    def composeBom = platform('androidx.compose:compose-bom:2026.11.01')
+    def composeBom = platform('androidx.compose:compose-bom:2026.12.00')
     implementation composeBom
     implementation 'androidx.compose.material3:material3'
     implementation 'androidx.compose.material:material-icons-extended'
@@ -116,16 +116,16 @@ dependencies {
     implementation 'androidx.core:core-ktx:1.19.1'
     // Writing batch outputs into a user-picked folder (SAF tree).
     implementation 'androidx.documentfile:documentfile:1.1.0'
-    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.11.0'
-    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.11.0'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0'
+    implementation 'androidx.lifecycle:lifecycle-runtime-ktx:2.11.1'
+    implementation 'androidx.lifecycle:lifecycle-runtime-compose:2.11.1'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-compose:2.11.1'
     implementation 'androidx.navigation:navigation-compose:2.10.2'
     implementation 'org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0'
 
     // Biometric / device-credential gate for the identity vault. MainActivity is a FragmentActivity
     // (BiometricPrompt requires one), so depend on a modern fragment explicitly rather than relying
     // on biometric's older transitive one.
-    implementation 'androidx.biometric:biometric:1.1.0'
+    implementation 'androidx.biometric:biometric:1.4.0'
     implementation 'androidx.fragment:fragment-ktx:1.9.1'
 
     // QR: generate (zxing core) and scan (CameraX feeds frames to zxing). Fully offline — no Play
