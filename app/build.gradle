@@ -130,7 +130,7 @@ dependencies {
 
     // QR: generate (zxing core) and scan (CameraX feeds frames to zxing). Fully offline — no Play
     // Services dependency, important for a privacy tool.
-    implementation 'com.google.zxing:core:3.5.4'
+    implementation 'com.google.zxing:core:3.6.0'
     // Animated multi-part QR (UR / MUR fountain codes) for keys too long for one code. Hummingbird is
     // Sparrow Wallet's Java port of Blockchain Commons' bc-ur, Apache-2.0, pure Java (pulls cbor).
     implementation 'com.sparrowwallet:hummingbird:1.8.0'
